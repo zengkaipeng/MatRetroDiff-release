@@ -1,0 +1,9 @@
+{
+  "split": "test",
+  "training_diffusion_steps": 1000,
+  "reverse_steps": 100,
+  "samples_per_target": 500,
+  "stored_top_k": 20,
+  "storage_gap": 100,
+  "mcmc_steps": 0
+}

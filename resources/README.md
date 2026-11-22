@@ -1,0 +1,40 @@
+# Resource Inventory
+
+This directory contains the staged configs, selected checkpoints, prediction archives, and experiment metadata released with MatRetroDiff. The original Retro and Ceder training datasets are not included.
+
+## Shared Configs
+
+`configs/<dataset>/<variant>/` contains the Stage-I and Stage-II model, diffusion schedule, EMA, and training configs for Retro and Ceder. Each `training.json` contains settings shared across seeds; launchers provide the dataset, seed, checkpoint, and run paths. The `element` variant is Element-only; `element_global` is Element+Global and uses `condition_mode=mix`.
+
+`configs/<dataset>/<variant>/precursor_library/` contains the precursor table and inference sidecars required by the standard released checkpoints. `configs/inference_standard.json` sets the test split, 1,000 diffusion steps, 100 reverse steps, 500 samples per target, and Top-20 output.
+
+## Selected Checkpoints
+
+`ckpts/<dataset>/<variant>/seed<seed>/` contains one selected Stage-II `best_val_mrr.pt` checkpoint for each main-experiment dataset, variant, and seed 7 through 11. The release includes 20 main-experiment checkpoints in total.
+
+## Full-Test Predictions
+
+`predictions/full_test/retro/` and `predictions/full_test/ceder/` each contain one archive combining both variants and all five seeds. The Retro archive covers 2,558 test rows; the Ceder archive covers 2,934. Each archive is split into parts smaller than 50,000,000 bytes.
+
+Reassemble a split archive from its containing directory before extracting it:
+
+```python
+from pathlib import Path
+from zipfile import ZipFile
+
+parts = sorted(Path(".").glob("prediction.zip.[a-z]"))
+archive = Path("prediction.zip")
+archive.write_bytes(b"".join(part.read_bytes() for part in parts))
+with ZipFile(archive) as zipped:
+    zipped.extractall("unpacked")
+```
+
+## Twenty Literature Cases
+
+`predictions/case_study_20/` contains the five-seed Element predictions with the base and ground-truth-extended precursor libraries, plus historical Mix reference results. The historical Mix results are provided for comparison and are not predictions from the released Element+Global seed checkpoints. The source materials, reported precursor sets, and literature DOIs are listed in the [case-study source table](../docs/case_study_sources.md).
+
+## Retro Element Remove-75 Study
+
+The remove-75 study is the Retro Element-only, five-seed controlled precursor holdout experiment. Its protocol removes every training reaction containing any of 75 selected precursor IDs, retaining 22,866 of 24,034 training rows; the validation and test rows remain unchanged. Training used 600 ordered-PE epochs followed by 2,400 matched/no-PE epochs, and evaluation uses the full 798-precursor library.
+
+The primary train-label-unseen test subset contains 176 rows, while the explicit 75-ID holdout subset contains 165 rows. `splits/remove75/retro/` contains the filtered training CSV (`retro_split_zero_shot_remove75.csv`), filtered training precursor-ID map (`retro_precursor_id_zero_shot_remove75.json`), and `remove75_protocol.json`. These packaged files provide the filtered training split; training validation still requires the original Retro precursor-ID map, and test inference requires the original Retro split CSV and precursor-ID map. The five selected Stage-II checkpoints are under `ckpts/remove75/retro/element/seed<seed>/`; their model and inference resources are shared with the main Retro Element release under `configs/retro/element/`. `predictions/remove75/retro/element/` contains the full-test prediction archive and its summary. Full training reproduction requires the original Retro dataset, which is not included.

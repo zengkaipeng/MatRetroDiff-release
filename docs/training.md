@@ -1,0 +1,43 @@
+# Training
+
+This guide covers the shared two-stage configs for Retro and Ceder and the separate Retro Element remove-75 holdout experiment. The repository does not include the original benchmark datasets.
+
+## Standard Two-Stage Training
+
+Place the selected benchmark files in one directory:
+
+```text
+<data-dir>/
+  retro_split.csv
+  retro_precursor_id.json
+```
+
+For Ceder, use `ceder_split.csv` and `ceder_precursor_id.json`. Set `DATA_DIR` to this directory when starting training.
+
+Each `resources/configs/<dataset>/<variant>/` directory contains Stage-I and Stage-II model, schedule, EMA, and `training.json` configs shared across seeds. The training files hold shared run settings; launchers supply the data paths, seed, checkpoint, and output directory. The launcher runs both stages in sequence. Stage I trains with ordered set loss and slot positional encodings for 600 epochs; Stage II loads Stage I's selected checkpoint and trains with matched set loss and no slot positional encodings for 2,400 epochs. The stage behavior comes from the model configs and loss settings; there is no separate stage-selection flag.
+
+Run one dataset, variant, and seed from Linux or WSL with Bash:
+
+```bash
+DATA_DIR=/path/to/data NPROC_PER_NODE=4 bash launchers/train_two_stage.sh retro element 7
+```
+
+Use `retro` or `ceder`, `element` or `element_global`, and a non-negative integer seed. The staged templates default to four distributed processes and 128 training reactions per process.
+
+Set `NPROC_PER_NODE` to change the number of processes and `CUDA_VISIBLE_DEVICES` to select visible GPUs. Set `OUTPUT_ROOT` to change the output location, `PYTHON_BIN` to select the Python executable, or `DRY_RUN=1` to print both resolved commands without starting training.
+
+Runs are written under `runs/<dataset>/<variant>/seed<seed>/` by default. Stage outputs are named `stage_I_ordered_pe_e600` and `stage_II_matched_nope_e2400`; Stage II starts from the selected Stage-I `best_val_mrr.pt` checkpoint.
+
+## Retro Element Remove-75
+
+This is a Retro Element-only, five-seed controlled precursor holdout study. It uses the same 600-epoch ordered-PE Stage I and 2,400-epoch matched/no-PE Stage II schedule as the standard Element run.
+
+The protocol removes every training reaction containing one of the 75 selected precursor IDs. The filtered split retains 22,866 of the original 24,034 training rows, while validation and test rows remain unchanged. Training uses the remaining 723 precursor IDs; inference and evaluation use the full 798-precursor library. The primary train-label-unseen subset has 176 test rows, and the explicit 75-ID holdout subset has 165 test rows.
+
+The filtered split, filtered training ID map, and selection protocol are included in `resources/splits/remove75/retro/`. The experiment uses the shared Retro Element training settings and model configs under `resources/configs/retro/element/`. Full training reproduction requires the original Retro dataset, which is not included. Set `DATA_DIR` to the original Retro data directory so validation can use its full precursor ID map, then run one of the released study seeds:
+
+```bash
+DATA_DIR=/path/to/original/retro NPROC_PER_NODE=4 bash launchers/train_remove75.sh 7
+```
+
+Use seeds 7 through 11 to reproduce the released five-seed setting. The launcher uses the packaged filtered split and training ID map, the original Retro validation ID map, and the shared Stage-I and Stage-II settings and configs. Outputs are written under `runs/remove75/retro/element/seed<seed>/` by default.
