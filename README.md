@@ -24,12 +24,12 @@ python -c "import torch, numpy, pandas, scipy; print('torch', torch.__version__,
 
 ## Training
 
-The original Retro and Ceder datasets are not included. Standard training and test inference use the original `<dataset>_split.csv` and `<dataset>_precursor_id.json` files. The remove-75 training CSV and filtered precursor-ID map are packaged under `resources/splits/remove75/retro/`; remove-75 training still needs the original Retro precursor-ID map for validation, and its test inference needs the original Retro split CSV and precursor-ID map. See the [training guide](docs/training.md) and [inference guide](docs/inference.md) for details.
+The Retro and Ceder benchmark split CSVs and precursor-ID maps are included under `resources/splits/`. The remove-75 filtered training split is under `resources/splits/remove75/retro/`.
 
 The staged configs run Stage I with ordered set loss and slot positional encoding for 600 epochs, then Stage II with matched set loss and no slot positional encoding for 2,400 epochs. Run one dataset, model variant, and seed with the provided launcher:
 
 ```bash
-DATA_DIR=/path/to/data NPROC_PER_NODE=4 bash launchers/train_two_stage.sh retro element 7
+DATA_DIR=resources/splits/retro NPROC_PER_NODE=4 bash launchers/train_two_stage.sh retro element 7
 ```
 
 Choose `retro` or `ceder`, `element` or `element_global`, and a seed. See the [training guide](docs/training.md) for run settings and the Retro Element remove-75 experiment.
@@ -39,13 +39,13 @@ Choose `retro` or `ceder`, `element` or `element_global`, and a seed. See the [t
 Use a released checkpoint to sample the test split. The launcher selects the checkpoint and matching inference resources by dataset, variant, and seed:
 
 ```bash
-DATA_DIR=/path/to/data bash launchers/infer_resource_checkpoint.sh retro element 7
+DATA_DIR=resources/splits/retro bash launchers/infer_resource_checkpoint.sh retro element 7
 ```
 
 The standard inference configuration uses 500 samples per target and 100 reverse steps. See the [inference guide](docs/inference.md) for required data files, output paths, and the remove-75 checkpoints.
 
 ## Release Contents
 
-The [resource inventory](resources/README.md) describes the shared training configs, 20 selected Retro and Ceder checkpoints, full-test prediction archives, 20 literature cases, and the five-seed Retro Element remove-75 study. Training datasets are not included.
+The [resource inventory](resources/README.md) describes the packaged data, shared configs, checkpoints, prediction archives, and study resources.
 
 The [case-study source table](docs/case_study_sources.md) lists the 20 target materials, reported precursor sets, and literature sources.

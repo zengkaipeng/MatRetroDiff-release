@@ -1,6 +1,10 @@
 # Resource Inventory
 
-This directory contains the staged configs, selected checkpoints, prediction archives, and experiment metadata released with MatRetroDiff. The original Retro and Ceder training datasets are not included.
+This directory contains the staged configs, selected checkpoints, benchmark split data, prediction archives, and experiment metadata released with MatRetroDiff.
+
+## Benchmark Split Data
+
+`splits/retro/` contains `retro_split.csv` and `retro_precursor_id.json`; `splits/ceder/` contains `ceder_split.csv` and `ceder_precursor_id.json`. Each CSV includes training, validation, and test rows: Retro has 24,034 / 1,842 / 2,558 rows; Ceder has 44,736 / 2,254 / 2,934 rows. These files are the inputs expected by the active training and inference pipeline.
 
 ## Shared Configs
 
@@ -14,7 +18,7 @@ This directory contains the staged configs, selected checkpoints, prediction arc
 
 ## Full-Test Predictions
 
-`predictions/full_test/retro/` and `predictions/full_test/ceder/` each contain one archive combining both variants and all five seeds. The Retro archive covers 2,558 test rows; the Ceder archive covers 2,934. Each archive is split into parts smaller than 50,000,000 bytes.
+`predictions/full_test/retro/` and `predictions/full_test/ceder/` each contain one archive combining both variants and all five seeds. Each archive is split into parts smaller than 50,000,000 bytes.
 
 Reassemble a split archive from its containing directory before extracting it:
 
@@ -35,6 +39,6 @@ with ZipFile(archive) as zipped:
 
 ## Retro Element Remove-75 Study
 
-The remove-75 study is the Retro Element-only, five-seed controlled precursor holdout experiment. Its protocol removes every training reaction containing any of 75 selected precursor IDs, retaining 22,866 of 24,034 training rows; the validation and test rows remain unchanged. Training used 600 ordered-PE epochs followed by 2,400 matched/no-PE epochs, and evaluation uses the full 798-precursor library.
+The remove-75 study is the Retro Element-only, five-seed controlled precursor holdout experiment. Its protocol removes every training reaction containing any of 75 selected precursor IDs, retaining 22,866 of 24,034 training rows; the validation and test splits remain unchanged. Training used 600 ordered-PE epochs followed by 2,400 matched/no-PE epochs, and evaluation uses the full 798-precursor library.
 
-The primary train-label-unseen test subset contains 176 rows, while the explicit 75-ID holdout subset contains 165 rows. `splits/remove75/retro/` contains the filtered training CSV (`retro_split_zero_shot_remove75.csv`), filtered training precursor-ID map (`retro_precursor_id_zero_shot_remove75.json`), and `remove75_protocol.json`. These packaged files provide the filtered training split; training validation still requires the original Retro precursor-ID map, and test inference requires the original Retro split CSV and precursor-ID map. The five selected Stage-II checkpoints are under `ckpts/remove75/retro/element/seed<seed>/`; their model and inference resources are shared with the main Retro Element release under `configs/retro/element/`. `predictions/remove75/retro/element/` contains the full-test prediction archive and its summary. Full training reproduction requires the original Retro dataset, which is not included.
+The primary train-label-unseen test subset contains 176 rows, while the explicit 75-ID holdout subset contains 165 rows. `splits/remove75/retro/` contains the filtered training CSV (`retro_split_zero_shot_remove75.csv`), filtered training precursor-ID map (`retro_precursor_id_zero_shot_remove75.json`), and `remove75_protocol.json`. Training validation uses the full Retro precursor-ID map at `splits/retro/retro_precursor_id.json`; test inference uses the full Retro split and precursor-ID map under `splits/retro/`. The five selected Stage-II checkpoints are under `ckpts/remove75/retro/element/seed<seed>/`; their model and inference resources are shared with the main Retro Element release under `configs/retro/element/`. `predictions/remove75/retro/element/` contains the full-test prediction archive and its summary.

@@ -1,13 +1,13 @@
 # Inference
 
-This guide describes test-split inference with the released Retro and Ceder checkpoints, including the separate Retro Element remove-75 checkpoints. The benchmark data are not included.
+This guide describes test-split inference with the released Retro and Ceder checkpoints, including the separate Retro Element remove-75 checkpoints.
 
 ## Released Checkpoints
 
-For `retro` or `ceder`, set `DATA_DIR` to a directory containing `<dataset>_split.csv` and `<dataset>_precursor_id.json`, then run the selected checkpoint:
+From the repository root, set `DATA_DIR` to `resources/splits/<dataset>` and run the selected checkpoint:
 
 ```bash
-DATA_DIR=/path/to/data bash launchers/infer_resource_checkpoint.sh retro element 7
+DATA_DIR=resources/splits/retro bash launchers/infer_resource_checkpoint.sh retro element 7
 ```
 
 Choose `element` or `element_global` and a seed from 7 through 11. The launcher loads the Stage-II checkpoint, model and schedule configs, and precursor-library files that match the selected dataset and variant.
@@ -18,10 +18,10 @@ The standard inference config uses 1,000 training diffusion steps, 100 reverse s
 
 The remove-75 study has five Retro Element checkpoints stored under `resources/ckpts/remove75/retro/element/`. It evaluates the unchanged Retro test split with the full 798-precursor library, even though training excluded reactions containing the selected 75 precursor IDs. The model config and precursor-library files are shared with the main Retro Element release.
 
-Set `DATA_DIR` to the original Retro data directory containing `retro_split.csv` and `retro_precursor_id.json`. The launcher selects the seed's checkpoint and uses the shared Retro Element model and inference resources:
+Set `DATA_DIR` to `resources/splits/retro`, which contains `retro_split.csv` and `retro_precursor_id.json`. The launcher selects the seed's checkpoint and uses the shared Retro Element model and inference resources:
 
 ```bash
-DATA_DIR=/path/to/original/retro bash launchers/infer_remove75_checkpoint.sh 7
+DATA_DIR=resources/splits/retro bash launchers/infer_remove75_checkpoint.sh 7
 ```
 
 Use seeds 7 through 11. The launcher uses 1,000 diffusion steps, 100 reverse steps, 500 samples per target, and stores ranked results through Top-20. Outputs are written under `inference/remove75/retro/element/seed<seed>/` by default; set `INFERENCE_ROOT` to change that location.
