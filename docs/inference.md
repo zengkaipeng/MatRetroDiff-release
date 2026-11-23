@@ -30,10 +30,16 @@ The released predictions are already packaged under `resources/predictions/remov
 
 The ZIP's per-seed `metrics.json` files contain the scores originally packaged; `drop_invalid_summary.json` contains the article-policy scores. To recalculate full-test metrics from an extracted seed's samples, run `python scripts/calc_metric.py --samples-path <seed-folder>/samples.jsonl --topk 20`.
 
-The released archive contains full-test samples for all five seeds. Calculate metrics for the 176-row train-label-unseen subset and the 165-row explicit 75-ID holdout subset without rerunning inference:
+The released archive contains full-test samples for all five seeds. The reusable `calc_holdout_subset_metrics.py` script accepts a holdout-ID JSON, the test and retained-training CSVs, and prediction results. It calculates both the subset with at least one precursor absent from retained training labels and the subset involving a listed holdout precursor. For the packaged remove-75 study, run:
 
 ```bash
-python scripts/calc_remove75_subset_metrics.py
+python scripts/calc_holdout_subset_metrics.py \
+  --holdout-ids-json resources/splits/remove75/retro/remove75_protocol.json \
+  --holdout-ids-key remove75.held_out_ids \
+  --test-csv resources/splits/retro/retro_split.csv \
+  --train-csv resources/splits/remove75/retro/retro_split_zero_shot_remove75.csv \
+  --results resources/predictions/remove75/retro/element/prediction.zip \
+  --output inference/remove75/retro/element/remove75_subset_metrics.json
 ```
 
-By default, the script reads the released prediction archive and split files, then writes `inference/remove75/retro/element/remove75_subset_metrics.json`. Pass `--predictions inference/remove75/retro/element` to recalculate from seed folders produced by the inference launcher. The two subsets are evaluated separately with drop-invalid scoring; all rows in each subset remain in its denominator. The output includes per-seed metrics and the five-seed mean and sample standard deviation.
+Use the same options with your own holdout-ID JSON, test CSV, retained-training CSV, and result archive or directory to evaluate another holdout experiment. A JSON list can be supplied directly; for a nested object, use `--holdout-ids-key` with its dot-separated key path. The script accepts a ZIP containing one `samples.jsonl` per run, a directory containing run folders, or a single `samples.jsonl` file. Its CSV options also allow alternate split, target, precursor-ID, and row-index column names. By default, row indices are the rows' positions in the full CSV, matching the inference records; if you use a filtered CSV with a separate source-index column, pass that column with `--row-index-column`. Both subsets use drop-invalid scoring, and every selected row stays in its denominator. The output contains per-run scores and the mean and sample standard deviation; an empty subset is reported with null metric values.
