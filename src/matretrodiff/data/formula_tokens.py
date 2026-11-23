@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable, Mapping
+from typing import Iterable
 
 import numpy as np
 
@@ -226,25 +226,3 @@ def formula_to_token_batch(
         for formula in formulas
     ]
     return stack_formula_token_batches(items, max_elems=max_elems)
-
-
-def validate_token_feature_ranges(features: Mapping[str, np.ndarray]) -> None:
-    checks = {
-        "atom_idx": (0, 118),
-        "group": (0, 18),
-        "row": (0, 9),
-        "valence": (0, 16),
-        "is_metal": (0, 1),
-        "is_transition_metal": (0, 1),
-        "is_alkali": (0, 1),
-        "is_alkaline": (0, 1),
-    }
-    for name, (lo, hi) in checks.items():
-        arr = np.asarray(features[name])
-        if arr.size == 0:
-            continue
-        if int(arr.min()) < lo or int(arr.max()) > hi:
-            raise ValueError(
-                f"{name} values must be in [{lo}, {hi}], got "
-                f"[{arr.min()}, {arr.max()}]"
-            )

@@ -10,7 +10,7 @@ From the repository root, set `DATA_DIR` to `resources/splits/<dataset>` and run
 DATA_DIR=resources/splits/retro bash launchers/infer_resource_checkpoint.sh retro element 7
 ```
 
-Choose `element` or `element_global` and a seed from 7 through 11. The launcher loads the Stage-II checkpoint, model and schedule configs, and precursor-library files that match the selected dataset and variant.
+Choose `element` for the paper's Element variant or `element_global` for Element + Global, and a seed from 7 through 11. The launcher loads the Stage-II checkpoint, model and schedule configs, and precursor-library files that match the selected dataset and variant. See the [model-name and config-keyword mapping](../README.md#model-names-and-config-keywords).
 
 The standard inference config uses 1,000 training diffusion steps, 100 reverse steps, 500 samples per target, and stores ranked results through Top-20. Results are written to `inference/<dataset>/<variant>/seed<seed>/samples.jsonl` with aggregate metrics in `metrics.json`. Set `INFERENCE_ROOT` to change the output root, `BATCH_SIZE` or `NUM_WORKERS` to adjust loading, and `DEVICE` to select the inference device.
 

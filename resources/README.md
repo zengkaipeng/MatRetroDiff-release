@@ -8,7 +8,7 @@ This directory contains the staged configs, selected checkpoints, benchmark spli
 
 ## Shared Configs
 
-`configs/<dataset>/<variant>/` contains the Stage-I and Stage-II model, diffusion schedule, EMA, and training configs for Retro and Ceder. Each `training.json` contains settings shared across seeds; launchers provide the dataset, seed, checkpoint, and run paths. The `element` variant is Element-only; `element_global` is Element+Global and uses `condition_mode=mix`.
+`configs/<dataset>/<variant>/` contains the Stage-I and Stage-II model, diffusion schedule, EMA, and training configs for Retro and Ceder. Each `training.json` contains settings shared across seeds; launchers provide the dataset, seed, checkpoint, and run paths. The `element` variant is the paper's Element model; `element_global` is Element + Global and uses `condition_mode=mix` in its model JSON. See the [model-name and config-keyword mapping](../README.md#model-names-and-config-keywords).
 
 `configs/<dataset>/<variant>/precursor_library/` contains the precursor table and inference sidecars required by the standard released checkpoints. `configs/inference_standard.json` sets the test split, 1,000 diffusion steps, 100 reverse steps, 500 samples per target, and Top-20 output.
 

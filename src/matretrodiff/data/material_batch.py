@@ -86,28 +86,6 @@ class MaterialTokenBatch(NamedTuple):
         )
 
 
-def stack_material_batches(
-    batches: list[MaterialTokenBatch],
-    dim: int = 0,
-) -> MaterialTokenBatch:
-    if not batches:
-        raise ValueError("Cannot stack an empty material batch list.")
-    return MaterialTokenBatch(*(
-        torch.stack(
-            [getattr(batch, field) for batch in batches],
-            dim=dim,
-        )
-        for field in MaterialTokenBatch._fields
-    ))
-
-
-def slice_material_batch(
-    batch: MaterialTokenBatch,
-    index,
-) -> MaterialTokenBatch:
-    return MaterialTokenBatch(*(tensor[index] for tensor in batch))
-
-
 def gather_materials_by_index(
     material_library: MaterialTokenBatch,
     indices: torch.Tensor,

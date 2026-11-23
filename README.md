@@ -1,6 +1,17 @@
 # MatRetroDiff
 
-MatRetroDiff is the official implementation of a diffusion model for predicting precursor sets for inorganic materials. This release provides the Element and Element+Global variants, staged training configurations, selected checkpoints, and prediction resources for the Retro and Ceder benchmarks.
+MatRetroDiff is the official implementation of a diffusion model for predicting precursor sets for inorganic materials. This release provides the Element and Element + Global variants, staged training configurations, selected checkpoints, and prediction resources for the Retro and Ceder benchmarks.
+
+## Model Names and Config Keywords
+
+The paper names the two released variants by their conditioning inputs. Use the launcher and resource keyword shown here when selecting a staged configuration:
+
+| Paper variant | Launcher and resource keyword | Model config `condition_mode` |
+| --- | --- | --- |
+| Element | `element` | `element` |
+| Element + Global | `element_global` | `mix` |
+
+For example, pass `element_global` to a launcher; the selected model JSON uses `condition_mode=mix` internally.
 
 ## Environment Setup
 
@@ -32,7 +43,7 @@ The staged configs run Stage I with ordered set loss and slot positional encodin
 DATA_DIR=resources/splits/retro NPROC_PER_NODE=4 bash launchers/train_two_stage.sh retro element 7
 ```
 
-Choose `retro` or `ceder`, `element` or `element_global`, and a seed. See the [training guide](docs/training.md) for run settings and the Retro Element remove-75 experiment.
+Choose `retro` or `ceder`, `element` or `element_global` as described in [Model Names and Config Keywords](#model-names-and-config-keywords), and a seed. See the [training guide](docs/training.md) for run settings and the Retro Element remove-75 experiment.
 
 ## Inference
 
