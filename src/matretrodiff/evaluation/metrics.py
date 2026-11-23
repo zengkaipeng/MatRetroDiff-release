@@ -23,7 +23,7 @@ def combo_top1_metrics(
     target_indices: torch.Tensor,
     target_formulas: tuple[str, ...] | list[str] | None = None,
 ) -> dict[str, float]:
-    """Approximate legacy Combo@1 with one sampled precursor set."""
+    """Compute Combo@1; sampled sets with repeated IDs count as misses."""
 
     if pred_indices.shape != target_indices.shape:
         raise ValueError(
@@ -38,7 +38,10 @@ def combo_top1_metrics(
     )
     hits = 0
     for row_idx, pred_row in enumerate(pred_cpu):
-        pred_set = _non_empty_tuple(pred_row)
+        pred_values = [value for value in pred_row.tolist() if int(value) != 0]
+        if len(pred_values) != len(set(int(value) for value in pred_values)):
+            continue
+        pred_set = tuple(sorted(int(value) for value in pred_values))
         hits += int(pred_set in target_solution_sets[row_idx])
     total = int(target_cpu.size(0))
     combo = hits / max(total, 1) * 100.0
@@ -85,42 +88,16 @@ def _target_solution_sets(
 def rank_sampled_sets(
     samples: list[torch.Tensor],
 ) -> list[list[dict[str, object]]]:
+    """Rank sampled sets after dropping draws with repeated non-empty IDs."""
     if not samples:
         return []
+    if any(sample.dim() != 2 for sample in samples):
+        raise ValueError("Each sample batch must have shape (rows, slots).")
     n_rows = int(samples[0].size(0))
-    counters = [Counter() for _row in range(n_rows)]
-    first_seen: list[dict[tuple[int, ...], int]] = [
-        {}
-        for _row in range(n_rows)
-    ]
-    seen_pos = 0
     for sample in samples:
         if int(sample.size(0)) != n_rows:
             raise ValueError("All sample batches must have the same rows.")
-        for row_idx in range(n_rows):
-            key = _non_empty_tuple(sample[row_idx])
-            counters[row_idx][key] += 1
-            first_seen[row_idx].setdefault(key, seen_pos)
-            seen_pos += 1
-
-    ranked: list[list[dict[str, object]]] = []
-    for row_idx, counter in enumerate(counters):
-        rows = [
-            {
-                "indices": key,
-                "freq": int(freq),
-                "first_seen": int(first_seen[row_idx][key]),
-            }
-            for key, freq in counter.items()
-        ]
-        rows.sort(
-            key=lambda item: (
-                -int(item["freq"]),
-                int(item["first_seen"]),
-            ),
-        )
-        ranked.append(rows)
-    return ranked
+    return rank_repeated_sample_tensor(torch.stack(samples, dim=1))
 
 
 def rank_repeated_sample_tensor(
@@ -131,20 +108,37 @@ def rank_repeated_sample_tensor(
             "samples must have shape (batch, repeats, slots), got "
             f"{tuple(samples.shape)}"
         )
-    n_rows = int(samples.size(0))
-    n_samples = int(samples.size(1))
+    return rank_repeated_sample_rows(samples.detach().cpu().tolist())
+
+
+def rank_repeated_sample_rows(
+    samples: list[list[list[int]]],
+) -> list[list[dict[str, object]]]:
+    """Rank repeated sets by frequency after dropping invalid draws.
+
+    A draw is invalid when it repeats a non-empty precursor index. Padding
+    index 0 is ignored, and a draw containing only padding remains valid.
+    """
+
+    if not samples:
+        return []
+    n_samples = len(samples[0])
+    if any(len(row_samples) != n_samples for row_samples in samples):
+        raise ValueError("All rows must have the same number of samples.")
+    n_rows = len(samples)
     counters = [Counter() for _row in range(n_rows)]
     first_seen: list[dict[tuple[int, ...], int]] = [
         {}
         for _row in range(n_rows)
     ]
-    seen_pos = 0
-    for sample_idx in range(n_samples):
-        for row_idx in range(n_rows):
-            key = _non_empty_tuple(samples[row_idx, sample_idx])
+    for row_idx, row_samples in enumerate(samples):
+        for sample_idx, sample in enumerate(row_samples):
+            values = [int(value) for value in sample if int(value) != 0]
+            if len(values) != len(set(values)):
+                continue
+            key = tuple(sorted(values))
             counters[row_idx][key] += 1
-            first_seen[row_idx].setdefault(key, seen_pos)
-            seen_pos += 1
+            first_seen[row_idx].setdefault(key, sample_idx)
 
     ranked: list[list[dict[str, object]]] = []
     for row_idx, counter in enumerate(counters):
@@ -269,7 +263,7 @@ def evaluate_combo_topk_repeated(
     show_progress: bool = False,
     desc: str = "val",
 ) -> dict[str, float]:
-    """Sample many times, rank unique sets by frequency, and score top-k."""
+    """Sample many times, drop invalid draws, and score ranked sets."""
 
     if sample_times < 50:
         raise ValueError("sample_times must be >= 50 for top-k evaluation.")

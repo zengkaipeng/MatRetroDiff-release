@@ -2,17 +2,6 @@
 
 MatRetroDiff is the official implementation of a diffusion model for predicting precursor sets for inorganic materials. This release provides the Element and Element + Global variants, staged training configurations, selected checkpoints, and prediction resources for the Retro and Ceder benchmarks.
 
-## Model Names and Config Keywords
-
-The paper names the two released variants by their conditioning inputs. Use the launcher and resource keyword shown here when selecting a staged configuration:
-
-| Paper variant | Launcher and resource keyword | Model config `condition_mode` |
-| --- | --- | --- |
-| Element | `element` | `element` |
-| Element + Global | `element_global` | `mix` |
-
-For example, pass `element_global` to a launcher; the selected model JSON uses `condition_mode=mix` internally.
-
 ## Environment Setup
 
 Use a fresh Python 3.10-or-newer environment. Conda and Docker are both suitable.
@@ -43,7 +32,7 @@ The staged configs run Stage I with ordered set loss and slot positional encodin
 DATA_DIR=resources/splits/retro NPROC_PER_NODE=4 bash launchers/train_two_stage.sh retro element 7
 ```
 
-Choose `retro` or `ceder`, `element` or `element_global` as described in [Model Names and Config Keywords](#model-names-and-config-keywords), and a seed. See the [training guide](docs/training.md) for run settings and the Retro Element remove-75 experiment.
+Choose `retro` or `ceder`, and pass `element` for the paper's Element variant or `element_global` for Element + Global; the latter's model config uses `condition_mode=mix`. Choose a seed. See the [training guide](docs/training.md) for run settings and the Retro Element remove-75 experiment.
 
 ## Inference
 
@@ -53,7 +42,7 @@ Use a released checkpoint to sample the test split. The launcher selects the che
 DATA_DIR=resources/splits/retro bash launchers/infer_resource_checkpoint.sh retro element 7
 ```
 
-The standard inference configuration uses 500 samples per target and 100 reverse steps. See the [inference guide](docs/inference.md) for required data files, output paths, and the remove-75 checkpoints.
+The standard inference configuration uses 500 samples per target and 100 reverse steps. Repeated-sampling metrics use the article's drop-invalid policy, which discards draws containing repeated non-empty precursor IDs. The [inference guide](docs/inference.md) also explains how to calculate the remove-75 subset metrics from the released predictions.
 
 ## Release Contents
 

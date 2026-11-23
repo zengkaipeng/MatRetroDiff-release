@@ -18,7 +18,10 @@ from matretrodiff.evaluation.repeated_sampling import (
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Recalculate inference metrics from sampled JSONL rows.",
+        description=(
+            "Recalculate inference metrics from sampled JSONL rows using "
+            "drop-invalid post-processing."
+        ),
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument(

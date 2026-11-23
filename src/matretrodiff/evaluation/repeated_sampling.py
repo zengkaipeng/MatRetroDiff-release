@@ -105,6 +105,7 @@ def repeated_metrics_payload(
     extra: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     metrics: dict[str, Any] = {
+        "sample_post_process": "drop_invalid",
         "num_steps": None if num_steps is None else int(num_steps),
         "num_backward_steps": (
             None if num_backward_steps is None else int(num_backward_steps)
