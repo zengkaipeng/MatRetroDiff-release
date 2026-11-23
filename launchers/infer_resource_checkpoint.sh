@@ -15,6 +15,10 @@ ARCHITECTURE="$2"
 SEED="$3"
 DATA_DIR="${DATA_DIR:-${PROJECT_ROOT}/dataset}"
 INFERENCE_ROOT="${INFERENCE_ROOT:-${PROJECT_ROOT}/inference}"
+case "$DATASET" in
+  retro) DEFAULT_BATCH_SIZE=15 ;;
+  ceder) DEFAULT_BATCH_SIZE=7 ;;
+esac
 
 case "$DATASET" in
   retro|ceder) ;;
@@ -74,7 +78,7 @@ cd "$PROJECT_ROOT"
   --split "$(json_value "$INFERENCE_CONFIG" split)" \
   --output-path "$OUTPUT_DIR/samples.jsonl" \
   --metrics-path "$OUTPUT_DIR/metrics.json" \
-  --batch-size "${BATCH_SIZE:-32}" \
+  --batch-size "${BATCH_SIZE:-$DEFAULT_BATCH_SIZE}" \
   --num-workers "${NUM_WORKERS:-0}" \
   --max-precursors 5 \
   --num-steps "$(json_value "$INFERENCE_CONFIG" training_diffusion_steps)" \

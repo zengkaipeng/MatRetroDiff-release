@@ -25,7 +25,13 @@ From the repository root, run one dataset, variant, and seed from Linux or WSL w
 DATA_DIR=resources/splits/retro NPROC_PER_NODE=4 bash launchers/train_two_stage.sh retro element 7
 ```
 
-Use `retro` or `ceder`, `element` for the paper's Element variant or `element_global` for Element + Global, and a non-negative integer seed. The staged templates default to four distributed processes and 128 training reactions per process.
+Use `retro` or `ceder`, `element` for the paper's Element variant or `element_global` for Element + Global, and a non-negative integer seed. The staged templates default to four distributed processes and 128 training reactions per process. Validation uses a separate `val_bs` because it samples repeated diffusion trajectories and needs a smaller batch. For the original repository's 48 GB reference profile, the staged configs use `val_bs=76` for Retro and `val_bs=36` for Ceder, per process/GPU. Override the validation batch for both stages with `VAL_BS`:
+
+```bash
+VAL_BS=24 DATA_DIR=resources/splits/retro bash launchers/train_two_stage.sh retro element 7
+```
+
+Lower it if validation runs out of memory; the training batch and optimizer settings remain unchanged.
 
 Set `NPROC_PER_NODE` to change the number of processes and `CUDA_VISIBLE_DEVICES` to select visible GPUs. Set `OUTPUT_ROOT` to change the output location, `PYTHON_BIN` to select the Python executable, or `DRY_RUN=1` to print both resolved commands without starting training.
 

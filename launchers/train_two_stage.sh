@@ -150,6 +150,9 @@ append_training_config_args() {
   for item in "${fields[@]}"; do
     IFS=: read -r key option <<< "$item"
     value="$(json_value "$training_config" "$key")"
+    if [[ "$key" == "val_bs" && -n "${VAL_BS:-}" ]]; then
+      value="$VAL_BS"
+    fi
     if [[ -n "$value" ]]; then
       result+=("$option" "$value")
     fi
