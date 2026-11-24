@@ -65,7 +65,7 @@ command=(
   --split test
   --output-path "$OUTPUT_DIR/samples.jsonl"
   --metrics-path "$OUTPUT_DIR/metrics.json"
-  --batch-size "${BATCH_SIZE:-15}"
+  --batch-size "${BATCH_SIZE:-16}"
   --num-workers "${NUM_WORKERS:-0}"
   --max-precursors 5
   --num-steps 1000

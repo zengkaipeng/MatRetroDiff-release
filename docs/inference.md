@@ -12,7 +12,7 @@ DATA_DIR=resources/splits/retro bash launchers/infer_resource_checkpoint.sh retr
 
 Choose `element` for the paper's Element variant or `element_global` for Element + Global, and a seed from 7 through 11. The launcher loads the Stage-II checkpoint, model and schedule configs, and precursor-library files that match the selected dataset and variant.
 
-The standard inference config uses 1,000 training diffusion steps, 100 reverse steps, 500 samples per target, and stores ranked results through Top-20. For the original repository's 48 GB reference profile, the launcher defaults to batch size 15 for Retro and 7 for Ceder. These values scale the training validation batches of 76 and 36 from 100 to 500 samples per target; they are starting points, not GPU-memory requirements. Set `BATCH_SIZE` to override the default or reduce it if inference runs out of memory. For example, run Retro inference with batch size 8 using:
+The standard inference config uses 1,000 training diffusion steps, 100 reverse steps, 500 samples per target, and stores ranked results through Top-20. For the 48 GB reference profile, the launcher defaults to batch size 16 for Retro and 12 for Ceder. These are starting points, not GPU-memory requirements. Set `BATCH_SIZE` to override the default or reduce it if inference runs out of memory. For example, run Retro inference with batch size 8 using:
 
 ```bash
 BATCH_SIZE=8 DATA_DIR=resources/splits/retro bash launchers/infer_resource_checkpoint.sh retro element 7
@@ -30,7 +30,7 @@ Set `DATA_DIR` to `resources/splits/retro`, which contains `retro_split.csv` and
 DATA_DIR=resources/splits/retro bash launchers/infer_remove75_checkpoint.sh 7
 ```
 
-Use seeds 7 through 11. The launcher uses 1,000 diffusion steps, 100 reverse steps, 500 samples per target, and stores ranked results through Top-20. It defaults to batch size 15, matching the 48 GB Retro reference profile; set `BATCH_SIZE` to override it. Outputs are written under `inference/remove75/retro/element/seed<seed>/` by default; set `INFERENCE_ROOT` to change that location.
+Use seeds 7 through 11. The launcher uses 1,000 diffusion steps, 100 reverse steps, 500 samples per target, and stores ranked results through Top-20. It defaults to batch size 16 for the 48 GB reference profile; set `BATCH_SIZE` to override it. Outputs are written under `inference/remove75/retro/element/seed<seed>/` by default; set `INFERENCE_ROOT` to change that location.
 
 The released predictions are already packaged under `resources/predictions/remove75/retro/element/`. See the [resource inventory](../resources/README.md) for archive contents and the [training guide](training.md#retro-element-remove-75) for the holdout protocol.
 

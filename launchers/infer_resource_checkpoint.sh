@@ -16,8 +16,8 @@ SEED="$3"
 DATA_DIR="${DATA_DIR:-${PROJECT_ROOT}/dataset}"
 INFERENCE_ROOT="${INFERENCE_ROOT:-${PROJECT_ROOT}/inference}"
 case "$DATASET" in
-  retro) DEFAULT_BATCH_SIZE=15 ;;
-  ceder) DEFAULT_BATCH_SIZE=7 ;;
+  retro) DEFAULT_BATCH_SIZE=16 ;;
+  ceder) DEFAULT_BATCH_SIZE=12 ;;
 esac
 
 case "$DATASET" in
