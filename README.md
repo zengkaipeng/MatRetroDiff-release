@@ -1,6 +1,10 @@
 # MatRetroDiff
 
-MatRetroDiff is the official implementation of a diffusion model for predicting precursor sets for inorganic materials. This release provides the Element and Element + Global variants, staged training configurations, selected checkpoints, and prediction resources for the Retro and Ceder benchmarks.
+Official implementation of the **KDD 2027** paper **MatRetroDiff: Diffusion-Based Precursor Combination Prediction for Inorganic Materials Synthesis**.
+
+Kaipeng Zeng, Shiyue Wang, Jing Gao, Wenpei Gao, Tong Zhu, and Junchi Yan
+
+Given a target material's chemical formula, MatRetroDiff uses categorical diffusion to generate candidate sets of precursors for its synthesis.
 
 ## Environment Setup
 
@@ -49,3 +53,7 @@ The standard inference configuration uses 500 samples per target and 100 reverse
 The [resource inventory](resources/README.md) describes the packaged data, shared configs, checkpoints, prediction archives, and study resources.
 
 The [case-study source table](docs/case_study_sources.md) lists the 20 target materials, reported precursor sets, and literature sources.
+
+## License
+
+The MatRetroDiff code is available under the [MIT License](LICENSE).
